@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design System Demo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #f4f6f8; padding: 24px; margin: 0; }
+      .demo-page { max-width: 1000px; margin: 0 auto; }
+      .section { background: white; border-radius: 12px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+      .section h2 { margin-top: 0; }
+      .row { display: flex; gap: 14px; flex-wrap: wrap; }
+      .row > * { flex: 1; min-width: 180px; }
+      .small-space { margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="demo-page"></div>
+
+    <script type="text/babel">
+const { useState } = React;
+
+const DSButton = ({ variant = 'primary', children, ...props }) => {
+  const styles = {
+    base: {
+      padding: '0.6rem 1rem',
+      borderRadius: '6px',
+      border: '1px solid transparent',
+      cursor: 'pointer',
+      fontWeight: 600,
+      transition: 'all 0.2s ease',
+      minWidth: 'fit-content',
+    },
+    primary: { backgroundColor: '#005FCC', color: '#fff', borderColor: '#005FCC' },
+    secondary: { backgroundColor: '#F5F5F5', color: '#1B1B1B', borderColor: '#D1D5DB' },
+    danger: { backgroundColor: '#E53935', color: '#fff', borderColor: '#D32F2F' },
+  };
+
+  return (
+    <button style={{ ...styles.base, ...styles[variant] }} {...props}>
+      {children}
+    </button>
+  );
+};
+
+const DSTextInput = ({ label, value, onChange, placeholder, ...props }) => (
+  <label style={{ display: 'block', marginBottom: '12px' }}>
+    {label && <span style={{ display: 'block', marginBottom: '4px', fontWeight: 600 }}>{label}</span>}
+    <input
+      style={{ width: '100%', padding: '0.55rem 0.75rem', fontSize: '1rem', borderRadius: '6px', border: '1px solid #D1D5DB' }}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      {...props}
+    />
+  </label>
+);
+
+const DSCheckbox = ({ label, checked, onChange, ...props }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
+    <input type="checkbox" checked={checked} onChange={onChange} {...props} />
+    {label}
+  </label>
+);
+
+const DSRadio = ({ label, name, value, checked, onChange, ...props }) => (
+  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.95rem' }}>
+    <input type="radio" name={name} value={value} checked={checked} onChange={onChange} {...props} />
+    {label}
+  </label>
+);
+
+const DSSelect = ({ label, value, onChange, options = [], ...props }) => (
+  <label style={{ display: 'block', marginBottom: '12px' }}>
+    {label && <span style={{ display: 'block', marginBottom: '4px', fontWeight: 600 }}>{label}</span>}
+    <select
+      style={{ width: '100%', padding: '0.55rem 0.75rem', borderRadius: '6px', border: '1px solid #D1D5DB' }}
+      value={value}
+      onChange={onChange}
+      {...props}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>{option.label}</option>
+      ))}
+    </select>
+  </label>
+);
+
+const DSModal = ({ open, onClose, title, children }) => {
+  if (!open) return null;
+  return (
+    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.45)', display: 'grid', placeItems: 'center', zIndex: 999 }} onClick={onClose}>
+      <div style={{ width: 'min(95vw,530px)', backgroundColor: '#fff', borderRadius: '10px', boxShadow: '0 10px 30px rgba(0,0,0,0.15)', padding: '1rem' }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3 style={{ margin: 0 }}>{title}</h3>
+          <button onClick={onClose} style={{ fontSize: '1.1rem', border: 'none', background: 'transparent', cursor: 'pointer' }}>✕</button>
+        </div>
+        <div style={{ marginTop: '1rem' }}>{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const DSCard = ({ title, children, footer }) => (
+  <div style={{ border: '1px solid #E5E7EB', borderRadius: '12px', background: '#fff', boxShadow:'0 2px 8px rgba(0,0,0,0.05)', padding: '1rem' }}>
+    {title && <h4 style={{ margin: '0 0 0.75rem', fontSize: '1.1rem' }}>{title}</h4>}
+    <div>{children}</div>
+    {footer && <div style={{ marginTop: '1rem', borderTop: '1px solid #E5E7EB', paddingTop: '0.75rem' }}>{footer}</div>}
+  </div>
+);
+
+const DSAvatar = ({ src, alt = 'Avatar', size = 48, status }) => {
+  const statusStyle = {
+    position: 'absolute', right: '-2px', bottom: '-2px', width: '0.8em', height: '0.8em', borderRadius: '50%', border: '2px solid #fff', backgroundColor: status === 'online' ? '#22C55E' : status === 'busy' ? '#EF4444' : '#94A3B8',
+  };
+  return (
+    <div style={{ width: size, height: size, borderRadius: '999px', overflow: 'hidden', position: 'relative', display: 'inline-block', border: '1px solid #E2E8F0' }}>
+      <img src={src} alt={alt} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      {status && <span style={statusStyle} />}
+    </div>
+  );
+};
+
+const DSBadge = ({ label, variant = 'info' }) => {
+  const colors = {
+    info: { backgroundColor: '#E0F2FE', color: '#0369A1' },
+    success: { backgroundColor: '#DCFCE7', color: '#166534' },
+    warning: { backgroundColor: '#FEF3C7', color: '#92400E' },
+    danger: { backgroundColor: '#FEE2E2', color: '#B91C1C' },
+  };
+  return <span style={{ display: 'inline-block', padding: '0.2rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em', ...colors[variant] }}>{label}</span>;
+};
+
+const DSTabs = ({ tabs = [], activeTabId, onChange }) => {
+  const active = tabs.find((tab) => tab.id === activeTabId) || tabs[0] || { id: null, content: null };
+  return (
+    <div>
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+        {tabs.map((tab) => (
+          <button key={tab.id} onClick={() => onChange(tab.id)} style={{ background: active.id === tab.id ? '#0B74FB' : '#F3F4F6', color: active.id === tab.id ? '#fff' : '#1F2937', border: 'none', borderRadius: '8px', padding: '0.45rem 0.75rem', cursor: 'pointer' }}>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+      <div style={{ border: '1px solid #E5E7EB', borderRadius: '8px', padding: '0.95rem', background: '#fff' }}>{active.content}</div>
+    </div>
+  );
+};
+
+const Demo = () => {
+  const [text, setText] = useState('');
+  const [checked, setChecked] = useState(false);
+  const [radio, setRadio] = useState('opt1');
+  const [select, setSelect] = useState('one');
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState('tab1');
+
+  return (
+    <div>
+      <h1>Design System Demo</h1>
+      <div className="section">
+        <h2>Buttons</h2>
+        <div className="row">
+          <DSButton variant="primary">Primary</DSButton>
+          <DSButton variant="secondary">Secondary</DSButton>
+          <DSButton variant="danger">Danger</DSButton>
+        </div>
+      </div>
+
+      <div className="section">
+        <h2>Inputs</h2>
+        <DSTextInput label="Label" value={text} onChange={e => setText(e.target.value)} placeholder="Type here" />
+        <p>Value: {text}</p>
+        <div className="row small-space">
+          <DSCheckbox label="Accept" checked={checked} onChange={e => setChecked(e.target.checked)} />
+          <DSRadio label="Option 1" name="example" value="opt1" checked={radio === 'opt1'} onChange={e => setRadio(e.target.value)} />
+          <DSRadio label="Option 2" name="example" value="opt2" checked={radio === 'opt2'} onChange={e => setRadio(e.target.value)} />
+        </div>
+        <DSSelect
+            label="Select example"
+            value={select}
+            onChange={e => setSelect(e.target.value)}
+            options={[{value:'one', label:'One'}, {value:'two', label:'Two'}, {value:'three', label:'Three'}]}
+          />
+      </div>
+
+      <div className="section">
+        <h2>Modal</h2>
+        <DSButton variant="primary" onClick={() => setOpen(true)}>Open Modal</DSButton>
+        <DSModal open={open} onClose={() => setOpen(false)} title="Modal title">
+          <p>This is the modal body. Click outside or the close button to dismiss.</p>
+          <DSButton onClick={() => setOpen(false)}>Dismiss</DSButton>
+        </DSModal>
+      </div>
+
+      <div className="section">
+        <h2>Card + Avatar + Badge</h2>
+        <DSCard title="Example Card" footer={<DSBadge label="New" variant="success" />}>
+          <p>This card includes an avatar, badge and inline content.</p>
+          <DSAvatar src="https://placekitten.com/80/80" status="online" />
+        </DSCard>
+      </div>
+
+      <div className="section">
+        <h2>Tabs</h2>
+        <DSTabs tabs={[
+          {id:'tab1', label:'Tab One', content:<p>Content for tab one.</p>},
+          {id:'tab2', label:'Tab Two', content:<p>Content for tab two.</p>},
+          {id:'tab3', label:'Tab Three', content:<p>Content for tab three.</p>}
+        ]} activeTabId={tab} onChange={setTab} />
+      </div>
+    </div>
+  );
+};
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<Demo />);
+    </script>
+  </body>
+</html>
